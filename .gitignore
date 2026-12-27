@@ -1,0 +1,9 @@
+# CLion & CMake build folders
+cmake-build-*/
+build/
+.idea/
+
+# Compiled binaries & object files
+*.exe
+*.obj
+*.o
