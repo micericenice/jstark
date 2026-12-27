@@ -100,3 +100,10 @@ bool Editor::saveFile(const std::string &path) {
     filename = target;
     return true;
 }
+
+void Editor::insertText(const std::string &text) {
+    for (char c : text) {
+        if (c == '\n') insertNewline();
+        else insertChar(c);
+    }
+}

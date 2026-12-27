@@ -11,6 +11,7 @@ public:
 
     void insertChar(char c);
     void insertNewline();
+    void insertText(const std::string& text);
     void backspace();
 
     void moveUp();

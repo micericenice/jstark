@@ -12,9 +12,11 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(ftxui)
 
-add_executable(jstark6 main.cpp src/editor/Editor.cpp)
+add_executable(jstark main.cpp src/editor/Editor.cpp
+        src/lang/Interpreter.cpp
+        src/lang/Interpreter.h)
 
-target_link_libraries(jstark6
+target_link_libraries(jstark
         PRIVATE ftxui::screen
         PRIVATE ftxui::dom
         PRIVATE ftxui::component

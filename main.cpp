@@ -2,11 +2,12 @@
 #include <ftxui/component/screen_interactive.hpp>
 #include <ftxui/dom/elements.hpp>
 #include "src/editor/Editor.h"
+#include "src/lang/Interpreter.h"
 #include <string>
 
 using namespace ftxui;
 
-enum class Mode { NORMAL, INSERT, COMMAND };
+enum class Mode { NORMAL, INSERT, COMMAND, REPL };
 
 int main(int argc, char* argv[]) {
     auto screen = ScreenInteractive::FixedSize(100, 28);
@@ -18,11 +19,18 @@ int main(int argc, char* argv[]) {
     std::string cmd_buffer = "";
     std::string status_msg = "";
 
+    Interpreter interpreter;
+    bool show_repl = false;
+    std::string repl_input = "";
+    std::vector<std::string> repl_history = {"StarkScript REPL ready (try: let x = 5 * 4 or insert(\"hi\"))"};
+
     auto renderer = Renderer([&] {
         std::string badge = (mode == Mode::NORMAL) ? " NORMAL " :
-                            (mode == Mode::INSERT) ? " INSERT " : " COMMAND ";
+                            (mode == Mode::INSERT) ? " INSERT " :
+                            (mode == Mode::COMMAND) ? " COMMAND " : " REPL ";
         Color badge_color = (mode == Mode::NORMAL) ? Color::Red :
-                            (mode == Mode::INSERT) ? Color::Yellow : Color::Cyan;
+                            (mode == Mode::INSERT) ? Color::Yellow :
+                            (mode == Mode::COMMAND) ? Color::Cyan : Color::Green;
 
         Elements doc_lines;
         const auto& lines = editor.getLines();
@@ -50,6 +58,21 @@ int main(int argc, char* argv[]) {
             }
         }
 
+        Element repl_panel = text("");
+        if (show_repl) {
+            Elements hist_lines;
+            int start = std::max(0, static_cast<int>(repl_history.size()) - 4);
+            for (int i = start; i < static_cast<int>(repl_history.size()); ++i) {
+                hist_lines.push_back(text("  " + repl_history[i]) | dim);
+            }
+            repl_panel = vbox({
+                separator(),
+                text(" StarkScript REPL (Ctrl+R to close, Esc for Normal) ") | bold | color(Color::Yellow),
+                vbox(std::move(hist_lines)),
+                hbox({text(" > ") | bold | color(Color::Cyan), text(repl_input), text(" ") | inverted})
+            });
+        }
+
         Element bottom_info = (mode == Mode::COMMAND)
             ? text(" :" + cmd_buffer) | bold | flex
             : text("  " + editor.getFilename() + " | Ln " + std::to_string(crow + 1) +
@@ -59,6 +82,7 @@ int main(int argc, char* argv[]) {
             text(" jstark // v0.1 ") | bold | color(Color::Yellow),
             separator(),
             vbox(std::move(doc_lines)) | frame | flex,
+            repl_panel,
             hbox({
                 text(badge) | bold | bgcolor(badge_color) | color(Color::Black),
                 bottom_info,
@@ -71,6 +95,12 @@ int main(int argc, char* argv[]) {
 
         if (event == Event::Escape) {
             mode = Mode::NORMAL;
+            return true;
+        }
+
+        if (event == Event::Special({18})) { // Ctrl + R (R = 18th letter)
+            show_repl = !show_repl;
+            mode = show_repl ? Mode::REPL : Mode::NORMAL;
             return true;
         }
 
@@ -130,6 +160,27 @@ int main(int argc, char* argv[]) {
                 std::string ch = event.character();
                 if (ch.size() == 1 && ch[0] >= 32 && ch[0] <= 126) {
                     cmd_buffer += ch[0];
+                }
+                return true;
+            }
+        } else if (mode == Mode::REPL) {
+            if (event == Event::Return) {
+                if (!repl_input.empty()) {
+                    repl_history.push_back("> " + repl_input);
+                    std::string out = interpreter.eval(repl_input, editor);
+                    if (!out.empty()) repl_history.push_back("  " + out);
+                    repl_input = "";
+                }
+                return true;
+            }
+            if (event == Event::Backspace) {
+                if (!repl_input.empty()) repl_input.pop_back();
+                return true;
+            }
+            if (event.is_character()) {
+                std::string ch = event.character();
+                if (ch.size() == 1 && ch[0] >= 32 && ch[0] <= 126) {
+                    repl_input += ch[0];
                 }
                 return true;
             }
