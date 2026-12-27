@@ -14,7 +14,11 @@ FetchContent_MakeAvailable(ftxui)
 
 add_executable(jstark main.cpp src/editor/Editor.cpp
         src/lang/Interpreter.cpp
-        src/lang/Interpreter.h)
+        src/lang/Interpreter.h
+        src/runner/runner.cpp
+        src/runner/runner.h
+        src/syntax/SyntaxHighlighter.cpp
+        src/syntax/SyntaxHighlighter.h)
 
 target_link_libraries(jstark
         PRIVATE ftxui::screen

@@ -3,7 +3,10 @@
 #include <ftxui/dom/elements.hpp>
 #include "src/editor/Editor.h"
 #include "src/lang/Interpreter.h"
+#include "src/runner/runner.h"
 #include <string>
+
+#include "src/syntax/SyntaxHighlighter.h"
 
 using namespace ftxui;
 
@@ -46,6 +49,8 @@ int main(int argc, char* argv[]) {
     std::string status_msg = "";
 
     Interpreter interpreter;
+    runner code_runner;
+    SyntaxHighlighter highlighter;
     bool show_repl = false;
     std::string repl_input = "";
     bool show_git = false;
@@ -82,7 +87,7 @@ int main(int argc, char* argv[]) {
                     text(after)
                 }));
             } else {
-                doc_lines.push_back(hbox({line_num, text(lines[i])}));
+                doc_lines.push_back(hbox({line_num, highlighter.highlightLine(lines[i], editor.getFilename())}));
             }
         }
 
@@ -193,6 +198,17 @@ int main(int argc, char* argv[]) {
                 } else if (cmd_buffer.rfind("e ", 0) == 0) {
                     std::string path = cmd_buffer.substr(2);
                     status_msg = editor.loadFile(path) ? "Opened " + path : "File not found: " + path;
+                } else if (cmd_buffer == "run") {
+                    if (!editor.saveFile()) {
+                        status_msg = "Save first (:w <file>) before :run";
+                    } else {
+                        show_repl = true;
+                        repl_history.push_back("$ run " + editor.getFilename());
+                        for (const auto& out_line : code_runner.runFile(editor.getFilename())) {
+                            repl_history.push_back("  " + out_line);
+                        }
+                        status_msg = "Executed " + editor.getFilename();
+                    }
                 } else {
                     status_msg = "Unknown command: " + cmd_buffer;
                 }
