@@ -83,7 +83,7 @@ double Interpreter::parseTerm(const std::string& s, size_t& pos) {
     double left = parseFactor(s, pos);
     while (true) {
         skipWs(s, pos);
-        if (pos >= s.size() && s[pos] == '*') {
+        if (pos < s.size() && s[pos] == '*') {
             pos++;
             left *= parseFactor(s, pos);
         } else if (pos < s.size() && s[pos] == '/') {

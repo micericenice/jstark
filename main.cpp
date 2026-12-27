@@ -9,6 +9,32 @@ using namespace ftxui;
 
 enum class Mode { NORMAL, INSERT, COMMAND, REPL };
 
+std::vector<std::string> getGitInfo() {
+    std::vector<std::string> out = {" [Recent Commits] "};
+    FILE* pipe =_popen("git log --graph --oneline -n 8 2>&1", "r");
+    if (!pipe) return {"git not available"};
+    char buf[256];
+    while (std::fgets(buf, sizeof(buf), pipe)) {
+        std::string line(buf);
+        while (!line.empty() && (line.back() == '\n' || line.back() == '\r')) line.pop_back();
+        out.push_back(line);
+    }
+    _pclose(pipe);
+
+    out.push_back("");
+    out.push_back(" [Modified Files] ");
+    FILE* st = _popen("git status --short 2>&1", "r");
+    if (st) {
+        while (std::fgets(buf, sizeof(buf), st)) {
+            std::string line(buf);
+            while (!line.empty() && (line.back() == '\n' || line.back() == '\r')) line.pop_back();
+            out.push_back(line);
+        }
+        _pclose(st);
+    }
+    return out;
+}
+
 int main(int argc, char* argv[]) {
     auto screen = ScreenInteractive::FixedSize(100, 28);
     screen.TrackMouse(false);
@@ -22,6 +48,8 @@ int main(int argc, char* argv[]) {
     Interpreter interpreter;
     bool show_repl = false;
     std::string repl_input = "";
+    bool show_git = false;
+    std::vector<std::string> git_lines;
     std::vector<std::string> repl_history = {"StarkScript REPL ready (try: let x = 5 * 4 or insert(\"hi\"))"};
 
     auto renderer = Renderer([&] {
@@ -58,6 +86,19 @@ int main(int argc, char* argv[]) {
             }
         }
 
+        Element editor_area = vbox(std::move(doc_lines)) | frame | flex;
+        if (show_git) {
+            Elements g_elems;
+            for (const auto& gl : git_lines) g_elems.push_back(text(gl) | dim);
+            Element git_panel = vbox({
+                text(" Git Visualizer (Ctrl+G) ") | bold | color(Color::RedLight),
+                separator(),
+                vbox(std::move(g_elems)) | frame | flex
+            }) | border | size(WIDTH, EQUAL, 42);
+
+            editor_area = hbox({editor_area, git_panel}) | flex;
+        }
+
         Element repl_panel = text("");
         if (show_repl) {
             Elements hist_lines;
@@ -79,9 +120,9 @@ int main(int argc, char* argv[]) {
                     ", Col " + std::to_string(ccol + 1) + " | " + status_msg) | dim | flex;
 
         return vbox({
-            text(" jstark // v0.1 ") | bold | color(Color::Yellow),
+            text(" jstark // v0.3 ") | bold | color(Color::Yellow),
             separator(),
-            vbox(std::move(doc_lines)) | frame | flex,
+            editor_area,
             repl_panel,
             hbox({
                 text(badge) | bold | bgcolor(badge_color) | color(Color::Black),
@@ -103,6 +144,13 @@ int main(int argc, char* argv[]) {
             mode = show_repl ? Mode::REPL : Mode::NORMAL;
             return true;
         }
+
+        if (event == Event::Special({7})) { // Ctrl+G (G = 7th letter)
+            show_git = !show_git;
+            if (show_git) git_lines = getGitInfo();
+            return true;
+        }
+
 
         if (event == Event::ArrowUp)    { editor.moveUp(); return true;}
         if (event == Event::ArrowDown)  { editor.moveDown(); return true;}
