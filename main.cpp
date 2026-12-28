@@ -5,6 +5,10 @@
 #include "src/lang/Interpreter.h"
 #include "src/runner/runner.h"
 #include <string>
+#include "src/os/Platform.h"
+#include "src/api/EditorAPI.h"
+#include "src/lua/LuaEngine.h"
+
 
 #include "src/syntax/SyntaxHighlighter.h"
 
@@ -47,6 +51,10 @@ int main(int argc, char* argv[]) {
 
     std::string cmd_buffer = "";
     std::string status_msg = "";
+
+    EditorAPI api(editor, status_msg);
+    LuaEngine lua_engine(api);
+    lua_engine.runFile("init.lua");
 
     Interpreter interpreter;
     runner code_runner;
@@ -231,7 +239,9 @@ int main(int argc, char* argv[]) {
             if (event == Event::Return) {
                 if (!repl_input.empty()) {
                     repl_history.push_back("> " + repl_input);
-                    std::string out = interpreter.eval(repl_input, editor);
+                    std::string out = (repl_input.rfind("lua ", 0) == 0)
+                        ? lua_engine.runString(repl_input.substr(4))
+                        : interpreter.eval(repl_input, editor);
                     if (!out.empty()) repl_history.push_back("  " + out);
                     repl_input = "";
                 }
