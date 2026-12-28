@@ -1,6 +1,6 @@
 # jstark
 
-a TUI workspace and modal text editor written in C++ w/ FTXUI and embedded lua 5.4.
+a TUI workspace and modal text editor written in C++20 w/ FTXUI and embedded lua 5.4.
 
 <img width="844" height="566" alt="image" src="https://github.com/user-attachments/assets/a2a6a33a-9f53-40a0-8cae-559d3d703b35" />
 
@@ -56,10 +56,11 @@ jstark/
 └── CMakeLists.txt     # CMake build file
 ```
 
+
 ## Building from Source
+you need CMake 3.20 or newer and a C++20 compiler, like MinGW-w64 GCC or clang. you do not need to install FTXUI or Lua 5.4 yourself. CMake downloads them for you.
 
-Requires CMake 3.20+ and a C++20 compiler (MinGW-w64 GCC or Clang). FTXUI and Lua 5.4 are fetched automatically via CMake `FetchContent`.
-
+Run these two commands from the project folder:
 ```bash
 cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
