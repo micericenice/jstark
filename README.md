@@ -61,3 +61,7 @@ run these two commands from the project folder:
 cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
 ```
+
+
+## additional notes
+if you saved your test file or a file you saved on the program, the saved file might be inside your downloads folder (i mean, thats what i saw from my pov)
