@@ -4,59 +4,56 @@ a TUI workspace and modal text editor written in C++ w/ FTXUI and embedded lua 5
 
 <img width="844" height="566" alt="image" src="https://github.com/user-attachments/assets/a2a6a33a-9f53-40a0-8cae-559d3d703b35" />
 
-## Features
+## features
 
-- **Modal Text Editor (`src/editor/`):** Vim-inspired `NORMAL`, `INSERT`, `COMMAND`, and `REPL` modes with line numbers, block cursor rendering, and file I/O (`:w`, `:e`, `:q`).
-- **Embedded Lua 5.4 & Plugin API (`src/lua/`, `src/api/`):** Loads `init.lua` on startup and exposes a `jstark` global table (`jstark.insert()`, `jstark.notify()`, `jstark.os()`, `jstark.lines()`).
-- **StarkScript REPL (`src/lang/`):** Built-in recursive-descent evaluator (`Ctrl+R`) supporting variables (`let x = 5 * 4`), math expressions, editor macros (`insert("...")`), shell commands (`sh ...`), and inline Lua (`lua ...`).
-- **Polyglot `:run` Runner (`src/runner/`):** Saves and executes `.py`, `.c`, `.cpp`, `.lua`, `.sh`, and `.vim` files directly into the bottom output drawer.
-- **Syntax Highlighting (`src/syntax/`):** Real-time token highlighting for C/C++, Python, Lua, Shell, and Vimscript.
-- **Git Visualizer (`Ctrl+G`):** Split-pane view showing `git log --graph --oneline` and `git status --short`.
+- **Modal text editor (`src/editor/`):** Vim-style `NORMAL`, `INSERT`, `COMMAND`, and `REPL` modes. It shows line numbers and a block cursor. Save, open, and quit with `:w`, `:e`, and `:q`.
+- **Lua 5.4 and plugins (`src/lua/`, `src/api/`):** Loads `init.lua` at startup. Gives your Lua code a `jstark` table with `jstark.insert()`, `jstark.notify()`, `jstark.os()` and `jstark.lines()`.
+- **StarkScript REPL (`src/lang/`):** Press `Ctrl+R` to open it. You can set variables (`let x = 5 * 4`), do math, run editor macros (`insert("...")`), run shell commands (`sh ...`), and run Lua inline (`lua ...`).
+- **`:run` for several languages (`src/runner/`):** Saves the file and runs `.py`, `.c`, `.cpp`, `.lua`, `.sh`, and `.vim` files. The output shows in the bottom drawer.
+- **Syntax highlighting (`src/syntax/`):** Highlights C/C++, Python, Lua, Shell, and Vimscript as you type.
+- **Git view (`Ctrl+G`):** Opens a split view with `git log --graph --oneline` on one side and `git status --short` on the other.
 
-## Quick Start
-
-Download `jstark.exe` and `init.lua` from the [`bin/`](bin/) folder or the [Releases](https://github.com) page, keep them in the same directory, and run:
-
+## quick start
+get `jstark.exe` and `init.lua` from the [`bin/`](bin/) folder or the [Releases]([https://github.com](https://github.com/micericenice/jstark/releases/tag/v1.0.0)) page. put both files in the same folder, then run:
 ```powershell
 .\bin\jstark.exe
 ```
 
-You can also open a file directly from the command line:
-
+you can also open a file right away:
 ```powershell
 .\bin\jstark.exe path\to\file.cpp
 ```
 
-## Keybindings & Commands
+## keybinds & commands
 
 | Key / Command | Action |
 | :--- | :--- |
-| `i` | Enter `INSERT` mode |
-| `Esc` | Return to `NORMAL` mode |
-| `h` `j` `k` `l` / Arrow keys | Move cursor |
-| `:w <file>` | Save file |
-| `:e <file>` | Open file |
-| `:run` | Save and execute the current file |
-| `Ctrl + R` | Toggle the StarkScript & Lua REPL drawer |
-| `Ctrl + G` | Toggle the Git commit graph & status panel |
-| `:q` or `q` (Normal mode) | Quit `jstark` |
+| `i` | enter `INSERT` mode |
+| `Esc` | return to `NORMAL` mode |
+| `h` `j` `k` `l` / arrow keys | move cursor |
+| `:w <file>` | save file |
+| `:e <file>` | open file |
+| `:run` | save and run file |
+| `Ctrl + R` | toggle StarkScript & Lua REPL drawer |
+| `Ctrl + G` | Toggle Git commit graph & status panel |
+| `:q` or `q` (Normal mode) | quit `jstark` |
 
-## Project Structure
+## Project layout
 
 ```text
 jstark/
-├── bin/               # Prebuilt standalone Windows binary & init.lua
+├── bin/               # ready-to-run Windows build + init.lua
 ├── src/
-│   ├── api/           # C++ bridge exposed to Lua and scripting commands
-│   ├── editor/        # Text buffer, cursor state, and file I/O
-│   ├── lang/          # StarkScript recursive-descent parser & evaluator
-│   ├── lua/           # Lua 5.4 VM setup and bindings
-│   ├── os/            # Cross-platform process execution & file checks
-│   ├── runner/        # Multi-language file execution (:run)
-│   └── syntax/        # Multi-language keyword, string, and comment highlighter
-├── init.lua           # Startup Lua configuration
-├── main.cpp           # FTXUI layout and modal input loop
-└── CMakeLists.txt     # CMake build configuration
+│   ├── api/           # C++ bridge that Lua and script commands can call
+│   ├── editor/        # the text buffer, cursor, and file reading/writing
+│   ├── lang/          # StarkScript parser and evaluator
+│   ├── lua/           # Lua 5.4 setup and bindings
+│   ├── os/            # runs processes and checks files, cross-platform
+│   ├── runner/        # runs a file in any language (:run)
+│   └── syntax/        # highlighting for keywords, strings, and comments
+├── init.lua           # Lua config loaded at startup
+├── main.cpp           # FTXUI layout and the modal input loop
+└── CMakeLists.txt     # CMake build file
 ```
 
 ## Building from Source
