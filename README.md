@@ -67,7 +67,3 @@ Requires CMake 3.20+ and a C++20 compiler (MinGW-w64 GCC or Clang). FTXUI and Lu
 cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
 ```
-
-## License
-
-MIT
