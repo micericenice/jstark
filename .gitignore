@@ -4,7 +4,6 @@ build/
 .idea/
 
 # Compiled binaries & object files
-*.exe
 *.obj
 *.o
 
