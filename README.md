@@ -5,13 +5,12 @@ a TUI workspace and modal text editor written in C++20 w/ FTXUI and embedded lua
 <img width="844" height="566" alt="image" src="https://github.com/user-attachments/assets/a2a6a33a-9f53-40a0-8cae-559d3d703b35" />
 
 ## features
-
-- **Modal text editor (`src/editor/`):** Vim-style `NORMAL`, `INSERT`, `COMMAND`, and `REPL` modes. It shows line numbers and a block cursor. Save, open, and quit with `:w`, `:e`, and `:q`.
-- **Lua 5.4 and plugins (`src/lua/`, `src/api/`):** Loads `init.lua` at startup. Gives your Lua code a `jstark` table with `jstark.insert()`, `jstark.notify()`, `jstark.os()` and `jstark.lines()`.
-- **StarkScript REPL (`src/lang/`):** Press `Ctrl+R` to open it. You can set variables (`let x = 5 * 4`), do math, run editor macros (`insert("...")`), run shell commands (`sh ...`), and run Lua inline (`lua ...`).
-- **`:run` for several languages (`src/runner/`):** Saves the file and runs `.py`, `.c`, `.cpp`, `.lua`, `.sh`, and `.vim` files. The output shows in the bottom drawer.
-- **Syntax highlighting (`src/syntax/`):** Highlights C/C++, Python, Lua, Shell, and Vimscript as you type.
-- **Git view (`Ctrl+G`):** Opens a split view with `git log --graph --oneline` on one side and `git status --short` on the other.
+- **Modal text editor (`src/editor/`):** `NORMAL`, `INSERT`, `COMMAND`, and `REPL` modes. it shows line numbers and a block cursor. save, open, and quit with `:w`, `:e`, and `:q`.
+- **Lua 5.4 and plugins (`src/lua/`, `src/api/`):** loads `init.lua` at startup. gives your Lua code a `jstark` table with `jstark.insert()`, `jstark.notify()`, `jstark.os()` and `jstark.lines()`.
+- **StarkScript REPL (`src/lang/`):** press `Ctrl+R` to open it. you can set variables (`let x = 5 * 4`), do math, run editor macros (`insert("...")`), run shell commands (`sh ...`), and run lua inline (`lua ...`).
+- **`:run` for several languages (`src/runner/`):** saves the file and runs `.py`, `.c`, `.cpp`, `.lua`, `.sh`, and `.vim` files. the output shows in the bottom drawer.
+- **Syntax highlighting (`src/syntax/`):** highlights C/C++, python, lua, shell, and vimscript as you type.
+- **Git view (`Ctrl+G`):** opens split view with `git log --graph --oneline` on one side and `git status --short` on the other.
 
 ## quick start
 get `jstark.exe` and `init.lua` from the [`bin/`](bin/) folder or the [Releases]([https://github.com](https://github.com/micericenice/jstark/releases/tag/v1.0.0)) page. put both files in the same folder, then run:
@@ -25,7 +24,6 @@ you can also open a file right away:
 ```
 
 ## keybinds & commands
-
 | Key / Command | Action |
 | :--- | :--- |
 | `i` | enter `INSERT` mode |
@@ -39,7 +37,6 @@ you can also open a file right away:
 | `:q` or `q` (Normal mode) | quit `jstark` |
 
 ## Project layout
-
 ```text
 jstark/
 ├── bin/               # ready-to-run Windows build + init.lua
@@ -56,11 +53,10 @@ jstark/
 └── CMakeLists.txt     # CMake build file
 ```
 
-
 ## Building from Source
 you need CMake 3.20 or newer and a C++20 compiler, like MinGW-w64 GCC or clang. you do not need to install FTXUI or Lua 5.4 yourself. CMake downloads them for you.
 
-Run these two commands from the project folder:
+run these two commands from the project folder:
 ```bash
 cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
